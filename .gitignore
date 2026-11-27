@@ -1,0 +1,5 @@
+.venv/
+dataset/
+squares_dataset/
+output/
+old/
