@@ -1,0 +1,14 @@
+{
+  "source": "dataset\\data\\8.png",
+  "rows": [
+    "..R.qP..",
+    "P.q..r..",
+    ".rP..tQ.",
+    "..rb...t",
+    "..Q...Q.",
+    "pK....P.",
+    ".....Tt.",
+    "....T.qr"
+  ],
+  "fen": "2R1qP2/P1q2r2/1rP2nQ1/2rb3n/2Q3Q1/pK4P1/5Nn1/4N1qr"
+}
