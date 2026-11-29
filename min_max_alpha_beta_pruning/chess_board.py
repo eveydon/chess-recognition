@@ -30,6 +30,17 @@ class ChessBoard():
         print(piece.symbol if symbol else piece.name, end=" ")
       print()
     print()
+  
+  def to_json(self):
+    return [{   
+      "row": position.row, 
+      "col": position.col, 
+      "name": piece.name, 
+      "symbol": piece.symbol,
+      "confidence": piece.confidence,
+      "is_white": piece.is_white(),
+      "is_black": piece.is_black(),
+    } for position, piece in sorted(self.board.items(), key=lambda item: (item[0].row, item[0].col))]
 
   def move(self, position_from:Position, position_to:Position):
     self.board[position_to] = self.board.get(position_from)

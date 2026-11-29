@@ -36,11 +36,12 @@ import torch.nn as nn
 from PIL import Image
 from torchvision import models, transforms
 
-from board_locator import locate_board, warp_board, SQUARE_SIZE, WARP_SIZE
+from board_recognition.board_locator import locate_board, warp_board, SQUARE_SIZE, WARP_SIZE
 
 DB_PATH = os.path.join("dataset", "dataset.db")
 IMAGE_DIR = os.path.join("dataset", "data")
 MODEL_PATH = os.path.join("models", "resnet18_squares.pt")
+ZOOM = 0.8
 
 # model class name -> notebook letter
 NOTEBOOK_LETTER = {
@@ -99,6 +100,7 @@ def load_model(device):
     model.load_state_dict(checkpoint["model"])
     model.to(device).eval()
     tf = transforms.Compose([
+        transforms.CenterCrop(int(SQUARE_SIZE * ZOOM)),
         transforms.Resize((checkpoint["image_size"], checkpoint["image_size"])),
         transforms.ToTensor(),
         transforms.Normalize(checkpoint["mean"], checkpoint["std"]),
@@ -133,7 +135,7 @@ def to_fen(rows):
     return "/".join(fen_rows)
 
 
-def predict_board(image, flip=False):
+def predict_board(image, flip=False, return_probs=False):
     """
     image: BGR numpy array (camera frame or cv2.imread)
     flip:  turn the board 180 degrees
@@ -167,4 +169,9 @@ def predict_board(image, flip=False):
     rows = ["".join(NOTEBOOK_LETTER[classes[pred[r, c]]] for c in range(8)) for r in range(8)]
     confidence = [[float(conf[r, c]) for c in range(8)] for r in range(8)]
     fen = to_fen(rows)
+    if return_probs:
+        letters = [NOTEBOOK_LETTER[name] for name in classes]
+        probs_grid = [[{letters[i]: float(probs[r * 8 + c, i]) for i in range(len(letters))}
+                       for c in range(8)] for r in range(8)]
+        return rows, confidence, fen, probs_grid
     return rows, confidence, fen

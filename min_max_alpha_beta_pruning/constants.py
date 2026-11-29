@@ -24,3 +24,7 @@ PIECE_VAL={
     "k": 10000,
     ".": 0
 }
+
+FILES = "abcdefgh"
+PIECE_NAMES = {"r": "Rook", "t": "Knight", "b": "Bishop", "q": "Queen", "k": "King", "p": "Pawn"}
+MIN_CONFIDENCE = 0.7
