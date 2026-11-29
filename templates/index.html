@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Recognition</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="layout">
+    <section class="board-area" aria-label="Chess board">
+      <div class="frame">
+        <div class="corner"></div>
+        <div class="files top">{% for f in files %}<span>{{ f | upper }}</span>{% endfor %}</div>
+        <div class="corner"></div>
+
+        <div class="ranks left">{% for row in grid %}<span>{{ 8 - loop.index0 }}</span>{% endfor %}</div>
+        <div class="board">
+          {% for row in grid %}
+            {% for cell in row %}
+              <div class="square {{ 'light' if cell.light else 'dark' }} {{ cell.highlight }}" title="{{ cell.square }}">
+                {% if cell.piece %}
+                  <span class="piece {{ 'white' if cell.piece.is_white() else 'black' }}">{{ cell.piece.symbol }}</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+        <div class="ranks right">{% for row in grid %}<span>{{ 8 - loop.index0 }}</span>{% endfor %}</div>
+
+        <div class="corner"></div>
+        <div class="files bottom">{% for f in files %}<span>{{ f | upper }}</span>{% endfor %}</div>
+        <div class="corner"></div>
+      </div>
+    </section>
+
+    <aside class="moves-area">
+      <h1>Next best move</h1>
+      {% for color in ["white", "black"] %}
+        {% set move = moves.get(color) %}
+        <div class="move-card {{ color }}">
+          <div class="move-color">{{ color | capitalize }}</div>
+          {% if move %}
+            <div class="move-text">
+              {% if move.piece %}<span class="move-piece">{{ move.piece.symbol }}</span>{% endif %}
+              {{ move.text }}
+            </div>
+            {% if move.piece %}<div class="move-name">{{ move.name }}</div>{% endif %}
+          {% else %}
+            <div class="move-text empty">No move</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </aside>
+  </main>
+</body>
+</html>

@@ -133,42 +133,22 @@ def to_fen(rows):
     return "/".join(fen_rows)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--img-id", type=int, help="dataset image number (uses annotations for orientation)")
-    parser.add_argument("--image", help="path to any board image")
-    parser.add_argument("--flip", action="store_true", help="turn the board 180 degrees (for --image)")
-    parser.add_argument("--min-confidence", type=float, default=0.6)
-    args = parser.parse_args()
+def predict_board(image, flip=False):
+    """
+    image: BGR numpy array (camera frame or cv2.imread)
+    flip:  turn the board 180 degrees
 
-    if args.img_id is None and args.image is None:
-        parser.error("give --img-id N or --image PATH")
-
-    path = os.path.join(IMAGE_DIR, f"{args.img_id}.png") if args.img_id is not None else args.image
-    name = str(args.img_id) if args.img_id is not None else os.path.splitext(os.path.basename(path))[0]
-    image = cv2.imread(path)
-    if image is None:
-        raise FileNotFoundError(path)
-    h, w = image.shape[:2]
-
-    annotations = None
-    if args.img_id is not None:
-        connection = sqlite3.connect(DB_PATH)
-        rows = connection.execute("SELECT square, x, y FROM board WHERE img_id = ?", (args.img_id,)).fetchall()
-        connection.close()
-        annotations = {sq: (x * w, y * h) for sq, x, y in rows}
-
-    rough = list(annotations.values()) if annotations else None
-    corners = locate_board(image, rough)
+    Returns (rows, confidence, fen), or None if no board is found:
+      rows        8 strings, rank 8 first, e.g. ["rtbqkbtr", "pppppppp", ...]
+      confidence  8x8 list of floats 0..1, same layout as rows
+      fen         board part of FEN, e.g. "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
+    """
+    corners = locate_board(image)
     if corners is None:
-        print("Board not found in this image (the grid check rejected every candidate).")
-        return
+        return None
 
     turns = a1_dark_turns(image, corners)
-    if annotations:
-        k = orientation_from_annotations(corners, annotations, turns)
-    else:
-        k = turns[1] if args.flip else turns[0]
+    k = turns[1] if flip else turns[0]
     board_img = oriented_warp(image, corners, k)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -185,51 +165,6 @@ def main():
     pred = probs.argmax(1).reshape(8, 8)
     conf = probs.max(1).reshape(8, 8)
     rows = ["".join(NOTEBOOK_LETTER[classes[pred[r, c]]] for c in range(8)) for r in range(8)]
+    confidence = [[float(conf[r, c]) for c in range(8)] for r in range(8)]
     fen = to_fen(rows)
-
-    print("Predicted board (rank 8 at top, file a on the left):")
-    print()
-    for r, row in enumerate(rows):
-        print(f"{8 - r}  " + " ".join(row))
-    print("   " + " ".join("abcdefgh"))
-    print()
-    print(f"FEN: {fen}")
-
-    unsure = [(f"{'abcdefgh'[c]}{8 - r}", classes[pred[r, c]], conf[r, c])
-              for r in range(8) for c in range(8) if conf[r, c] < args.min_confidence]
-    if unsure:
-        print("Low-confidence squares:")
-        for sq, cls, p in unsure:
-            print(f"  {sq}: {cls} ({p:.2f})")
-
-    # draw predictions
-    preview = board_img.copy()
-    for i in range(9):
-        p = i * SQUARE_SIZE
-        cv2.line(preview, (p, 0), (p, WARP_SIZE), (0, 255, 0), 1)
-        cv2.line(preview, (0, p), (WARP_SIZE, p), (0, 255, 0), 1)
-    for r in range(8):
-        for c in range(8):
-            ch = rows[r][c]
-            color = (0, 255, 255) if conf[r, c] >= args.min_confidence else (0, 0, 255)
-            if ch != ".":
-                org = (c * SQUARE_SIZE + 6, r * SQUARE_SIZE + 30)
-                cv2.putText(preview, ch, org, cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 5)
-                cv2.putText(preview, ch, org, cv2.FONT_HERSHEY_SIMPLEX, 1.0, color, 2)
-        cv2.putText(preview, str(8 - r), (WARP_SIZE - 18, r * SQUARE_SIZE + 75),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 255), 2)
-    for c in range(8):
-        cv2.putText(preview, "abcdefgh"[c], (c * SQUARE_SIZE + 62, WARP_SIZE - 6),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 255), 2)
-
-    os.makedirs("output", exist_ok=True)
-    png = os.path.join("output", f"prediction_{name}.png")
-    cv2.imwrite(png, preview)
-    with open(os.path.join("output", "board_state.json"), "w") as f:
-        json.dump({"source": path, "rows": rows, "fen": fen}, f, indent=2)
-    print()
-    print(f"Saved {png} and output\\board_state.json")
-
-
-if __name__ == "__main__":
-    main()
+    return rows, confidence, fen
