@@ -36,11 +36,9 @@ import torch.nn as nn
 from PIL import Image
 from torchvision import models, transforms
 
-from board_recognition.board_locator import locate_board, warp_board, SQUARE_SIZE, WARP_SIZE
+from board_recognition.resnet_18.board_locator import locate_board, warp_board, SQUARE_SIZE, WARP_SIZE
 
-DB_PATH = os.path.join("dataset", "dataset.db")
-IMAGE_DIR = os.path.join("dataset", "data")
-MODEL_PATH = os.path.join("board_recognition", "models", "resnet18_squares_real.pt")
+MODEL_PATH = os.path.join("models", "resnet18_squares_real.pt")
 ZOOM = 0.8
 
 # model class name -> notebook letter
@@ -73,23 +71,6 @@ def a1_dark_turns(image, corners):
     odd_is_dark = np.median(m[~even]) < np.median(m[even])
     # a quarter turn swaps which colour sits bottom-left
     return [0, 2] if odd_is_dark else [1, 3]
-
-
-def orientation_from_annotations(corners, annotations, allowed=(0, 1, 2, 3)):
-    """Pick the allowed quarter turn that puts the annotated a1/a8/h8/h1 nearest their places."""
-    M = cv2.getPerspectiveTransform(np.float32(corners),
-                                    np.float32([[0, 0], [8, 0], [8, 8], [0, 8]]))
-    best_k, best_err = 0, None
-    for k in allowed:
-        err = 0.0
-        for name, (x, y) in annotations.items():
-            u, v = cv2.perspectiveTransform(np.float32([[[x, y]]]), M)[0, 0]
-            ru, rv = rotate_uv(u, v, k)
-            tu, tv = TARGET[name]
-            err += (ru - tu) ** 2 + (rv - tv) ** 2
-        if best_err is None or err < best_err:
-            best_k, best_err = k, err
-    return best_k
 
 
 def load_model(device):
@@ -135,7 +116,8 @@ def to_fen(rows):
     return "/".join(fen_rows)
 
 
-def predict_board(image, flip=False, return_probs=False):
+
+def predict_board(image, flip=False, return_probs=True):
     """
     image: BGR numpy array (camera frame or cv2.imread)
     flip:  turn the board 180 degrees

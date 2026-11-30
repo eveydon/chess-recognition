@@ -13,8 +13,10 @@ PIECES_ICON = {
     "P": "♙",
     ".": "."
 }
+
 WHITE_PIECES = "RTBQKBTR"
 BLACK_PIECES = "rtbqkbtr"
+
 PIECE_VAL={
     "p": 100,
     "r": 500,
@@ -26,5 +28,36 @@ PIECE_VAL={
 }
 
 FILES = "abcdefgh"
-PIECE_NAMES = {"r": "Rook", "t": "Knight", "b": "Bishop", "q": "Queen", "k": "King", "p": "Pawn"}
+
+PIECE_NAMES = {
+    ".": "",
+    "r": "Rook", 
+    "R": "Rook", 
+    "t": "Knight", 
+    "T": "Knight", 
+    "b": "Bishop", 
+    "B": "Bishop", 
+    "q": "Queen", 
+    "Q": "Queen", 
+    "k": "King", 
+    "K": "King", 
+    "p": "Pawn",
+    "P": "Pawn"
+}
+
 MIN_CONFIDENCE = 0.7
+
+MAX_PIECES = {
+    "k": 1, 
+    "K": 1,
+    "q": 1,
+    "Q": 1,
+    "r": 2,
+    "R": 2,
+    "b": 2,
+    "B": 2,
+    "t": 2,
+    "T": 2,
+    "p": 8,
+    "P": 8
+}

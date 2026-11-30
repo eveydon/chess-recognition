@@ -6,6 +6,8 @@
   --bg: #f3ebdc;    
   --text: #2a2522;
   --square: min(9vmin, 72px);
+  --frame: calc(var(--square) * 9.1);
+  --radius: 4px;  
 }
 
 * { box-sizing: border-box; }
@@ -21,7 +23,9 @@ body {
 .layout {
   display: flex;
   gap: 48px;
-  align-items: flex-start;
+  justify-content: center; 
+  align-items: center;      
+  min-height: 100vh;
   padding: 40px;
 }
 
@@ -31,7 +35,7 @@ body {
   grid-template-columns: var(--edge) auto var(--edge);
   grid-template-rows: var(--edge) auto var(--edge);
   width: max-content;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--dark);
 }
 
@@ -95,25 +99,34 @@ body {
 }
 
 .moves-area {
-  flex: 1;
-  max-width: 360px;
+  flex: none;
+  width: var(--frame);
+  height: var(--frame);
+  display: flex;
+  flex-direction: column;
 }
 
 .moves-area h1 {
-  margin: 0 0 20px;
+  margin: 0 0 12px;
   font-size: 22px;
   font-weight: 600;
 }
 
 .move-card {
   background: var(--bg);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 16px 20px;
   margin-bottom: 16px;
   border: 2px solid #000;
   padding-left: 28px;
   color: #000;
 }
+.move-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.move-cards .move-card { margin-bottom: 0; }
 
 .move-card.white { box-shadow: inset 8px 0 0 var(--white-move); }
 .move-card.black { box-shadow: inset 8px 0 0 var(--black-move); }
@@ -143,4 +156,53 @@ body {
 @media (max-width: 800px) {
   .layout { flex-direction: column; padding: 20px; }
   :root { --square: 11vw; }
+  .moves-area { height: auto; }
+  .camera video { flex: none; aspect-ratio: 4 / 3; }
 }
+
+/* Camera */
+.camera {
+  flex: 1;            
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+
+.camera video {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  background: #000;
+  border: 2px solid #000;
+  border-radius: var(--radius);
+}
+
+.camera-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.camera-controls button {
+  padding: 8px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--bg);
+  background: #000;
+  border: 2px solid #000;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.camera-controls button:disabled { opacity: .5; cursor: default; }
+
+.camera-controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.status { margin: 10px 0 0; min-height: 1.4em; font-size: 14px; }
+.status.error { color: var(--black-move); font-weight: 600; }
+.square.unsure { outline: 2px dashed var(--black-move); outline-offset: -6px; }

@@ -21,12 +21,16 @@ class Player():
   def IsInCheck(self):
     if self.color == "white":
       king_position, king_piece = self.chess.get_position_and_piece("K")
+      if king_position is None:   # king was captured (only possible on a recognised, illegal board)
+        return True
       for position, piece in self.chess.board.items():
         if piece.name != "." and piece.is_black() and self.rules.IsMoveLegal(position, king_position):
           return True
 
     if self.color == "black":
       king_position, king_piece = self.chess.get_position_and_piece("k")
+      if king_position is None:   # king was captured (only possible on a recognised, illegal board)
+        return True
       for position, piece in self.chess.board.items():
         if piece.name != "." and piece.is_white() and self.rules.IsMoveLegal(position, king_position):
           return True

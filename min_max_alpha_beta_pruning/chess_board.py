@@ -7,8 +7,8 @@ class ChessBoard():
   def __init__(self):
     self.board = {}
 
-  def add_piece(self, position, name):
-    self.board[position] = Piece(name)
+  def add_piece(self, position, piece):
+    self.board[position] = piece
 
   def get_piece(self, position):
     return self.board.get(position)
@@ -38,6 +38,7 @@ class ChessBoard():
       "name": piece.name, 
       "symbol": piece.symbol,
       "confidence": piece.confidence,
+      "highlight": piece.highlight,
       "is_white": piece.is_white(),
       "is_black": piece.is_black(),
     } for position, piece in sorted(self.board.items(), key=lambda item: (item[0].row, item[0].col))]

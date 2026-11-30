@@ -1,4 +1,6 @@
 # Function that takes any single image path, runs OpenCV corner detector, warps it, passes it throught the models, and returns json
+from torchvision import transforms
+
 IDX_TO_ROW_CHAR = {
     0: ".",
     1: "P", 2: "T", 3: "B", 4: "R", 5: "Q", 6: "K",
@@ -16,7 +18,7 @@ INFER_TRANSFORM = transforms.Compose([
     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
 
-def predict_board_to_json(image_path, model, device, out_size=224, save_json_path=None):
+def predict_board(image_path, model, device, out_size=224, save_json_path=None):
     """
     Runs end-to-end inference on a single chessboard image:
     Image -> OpenCV Corner Localization -> Perspective Warp -> WholeBoardViT -> JSON

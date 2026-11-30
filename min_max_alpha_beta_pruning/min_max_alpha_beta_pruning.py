@@ -38,6 +38,7 @@ def GetMinMaxMove(player: Player):
       # MIN
       for enemy_from in enemy.GetPiecesWithLegalMoves():
         for enemy_to in enemy.GetListOfLegalMoves(enemy_from):
+          has_reply = True
           enemy_from_piece = player.chess.get_piece(enemy_from)
           enemy_to_piece = player.chess.get_piece(enemy_to)
           player.chess.move(enemy_from, enemy_to)
