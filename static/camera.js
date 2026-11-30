@@ -50,6 +50,10 @@ function selectedEngine() {
   return document.querySelector('input[name="engine"]:checked').value;
 }
 
+function selectedRecognition() {
+  return document.querySelector('input[name="recognition"]:checked').value;
+}
+
 function sendFrame() {
   if (busy) return;
   busy = true;
@@ -66,6 +70,8 @@ function sendFrame() {
       image: dataURL,
       min_max: selectedEngine() === 'min_max',
       policy_network: selectedEngine() === 'policy_network',
+      resnet: selectedRecognition() === 'resnet',
+      vit: selectedRecognition() === 'vit',
     })
   })
   .then(r => r.json())

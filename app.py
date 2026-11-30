@@ -57,6 +57,8 @@ class Server:
         data_url = data.get("image")
         min_max = data.get("min_max", True)                   
         policy_network = data.get("policy_network", False)
+        vit = data.get("vit", False)                          
+        resnet = data.get("resnet", True)
         if not data_url:
             return jsonify({"error": "No image data provided."}), 400
 
@@ -64,7 +66,15 @@ class Server:
         if frame is None:
             return jsonify({"error": "Could not read the image."}), 400
 
-        result = predict_board_resnet(frame)
+
+
+        self.frames.clear()
+        if vit:
+            result = predict_board_vit(frame)
+        if resnet:
+            result = predict_board_resnet(frame)
+
+
         if result is None:
             return jsonify({"error": "Board not found. Make sure the whole board is in the picture."}), 400
 
