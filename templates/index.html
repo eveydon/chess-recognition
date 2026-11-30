@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Recognition</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="layout">
+    <section class="board-area" aria-label="Chess board">
+      <div class="frame">
+        <div class="corner"></div>
+        <div class="files top">
+          {% for f in files %}
+            <span>{{ f }}</span>
+          {% endfor %}
+        </div>
+        <div class="corner"></div>
+
+        <div class="ranks left">
+          {% for r in range(8) %}
+            <span>{{ 8 - r }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="board" id="board">
+          {% for r in range(8) %}
+            {% for c in range(8) %}
+              <div class="square {{ 'light' if (r + c) % 2 == 0 else 'dark' }}" title="{{ files[c] }}{{ 8 - r }}"></div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+        <div class="ranks right">
+          {% for r in range(8) %}
+            <span>{{ 8 - r }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="corner"></div>
+        <div class="files bottom">
+          {% for f in files %}
+            <span>{{ f }}</span>
+          {% endfor %}
+        </div>
+        <div class="corner"></div>
+      </div>
+    </section>
+
+    <aside class="moves-area">
+      <section class="camera" aria-label="Camera">
+        <video id="camera" autoplay playsinline muted></video>
+        <canvas id="canvas" hidden></canvas>
+        <div class="camera-controls">
+          <button type="button" id="scan" disabled>Start scanning</button>
+        </div>
+        <p class="status" id="status"></p>
+      </section>
+
+      <h1>Next best move</h1>
+      <div class="move-cards">
+      {% for color in ["white", "black"] %}
+        <div class="move-card {{ color }}" id="move-{{ color }}">
+          <div class="move-color">{{ color | capitalize }}</div>
+          <div class="move-text empty">No move</div>
+          <div class="move-name"></div>
+        </div>
+      {% endfor %}
+      </div>
+    </aside>
+  </main>
+  <script src="{{ url_for('static', filename='camera.js') }}"></script>
+</body>
+</html>
