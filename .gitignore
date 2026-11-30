@@ -3,3 +3,4 @@ dataset/
 squares_dataset/
 output/
 old/
+.DS_Store
