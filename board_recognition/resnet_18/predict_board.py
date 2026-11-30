@@ -40,7 +40,7 @@ from board_recognition.board_locator import locate_board, warp_board, SQUARE_SIZ
 
 DB_PATH = os.path.join("dataset", "dataset.db")
 IMAGE_DIR = os.path.join("dataset", "data")
-MODEL_PATH = os.path.join("models", "resnet18_squares.pt")
+MODEL_PATH = os.path.join("board_recognition", "models", "resnet18_squares_real.pt")
 ZOOM = 0.8
 
 # model class name -> notebook letter
