@@ -203,6 +203,20 @@ body {
 
 .camera-controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
+/* Move engine: two toggles, only one can be on */
+.engine-toggle {
+  display: inline-flex;
+  border: 2px solid #000;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.engine-toggle label { gap: 0; }
+.engine-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.engine-toggle span { padding: 8px 14px; font-weight: 600; }
+.engine-toggle label + label span { border-left: 2px solid #000; }
+.engine-toggle input:checked + span { background: #000; color: var(--bg); }
+.engine-toggle input:focus-visible + span { outline: 3px solid var(--white-move); outline-offset: -5px; }
+
 .status { margin: 10px 0 0; min-height: 1.4em; font-size: 14px; }
 .status.error { color: var(--black-move); font-weight: 600; }
 .square.unsure { outline: 2px dashed var(--black-move); outline-offset: -6px; }

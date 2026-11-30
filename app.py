@@ -26,6 +26,8 @@ from min_max_alpha_beta_pruning.chess_board import ChessBoard
 from min_max_alpha_beta_pruning.chess_rules import ChessRules
 from min_max_alpha_beta_pruning.min_max_alpha_beta_pruning import GetMinMaxMove
 
+from policy_network.policy_adapter import GetPolicyMove
+
 HISTORY_FRAMES = 5 
 
 class Server:
@@ -38,7 +40,8 @@ class Server:
         self.chess_rules = ChessRules(self.chess)
         self.white_player = Player("AI", "white", self.chess, self.chess_rules, None)
         self.black_player = Player("AI", "black", self.chess, self.chess_rules, None)                           
-        self.moves = {"white": None, "black": None}   
+        self.moves = {"white": None, "black": None}
+        self.engine = None                            
 
         self.frames = deque(maxlen=HISTORY_FRAMES)
 
@@ -50,7 +53,10 @@ class Server:
         return render_template("index.html", files=FILES)
 
     def predict(self):
-        data_url = request.get_json().get("image")
+        data = request.get_json()
+        data_url = data.get("image")
+        min_max = data.get("min_max", True)                   
+        policy_network = data.get("policy_network", False)
         if not data_url:
             return jsonify({"error": "No image data provided."}), 400
 
@@ -65,9 +71,10 @@ class Server:
         rows, confidence = self.predict_new_chess(result)
         self.update_board(rows, confidence)
 
-        if self.is_chess_updated:
-            self.moves = self.find_best_moves()
+        if self.is_chess_updated or self.engine != (min_max, policy_network):
+            self.moves = self.find_best_moves(min_max, policy_network)
             self.is_chess_updated = False
+            self.engine = (min_max, policy_network)
 
         return jsonify({
             "board": self.board_to_json(),
@@ -99,15 +106,28 @@ class Server:
     # Engine
     # ---------------------------------------------------------------------------
 
-    def find_best_moves(self):
+    def find_best_moves(self, min_max, policy_network):
         if self.chess.get_position("K") is None or self.chess.get_position("k") is None:
             return {
                 "white": None, 
                 "black": None
             }
+        try:
+            if min_max:
+                return {
+                    "white": GetMinMaxMove(self.white_player),
+                    "black": GetMinMaxMove(self.black_player)
+                }
+            if policy_network:
+                return {
+                    "white": GetPolicyMove(self.white_player),
+                    "black": GetPolicyMove(self.black_player)
+                }
+        except Exception as e:
+            print(f"Move search failed: {e}")
         return {
-            "white": GetMinMaxMove(self.white_player),
-            "black": GetMinMaxMove(self.black_player),
+            "white": None,
+            "black": None
         }
 
     # ---------------------------------------------------------------------------

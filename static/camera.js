@@ -46,6 +46,10 @@ scanBtn.addEventListener('click', () => {
   scanTimer = setInterval(sendFrame, SCAN_INTERVAL_MS);
 });
 
+function selectedEngine() {
+  return document.querySelector('input[name="engine"]:checked').value;
+}
+
 function sendFrame() {
   if (busy) return;
   busy = true;
@@ -58,7 +62,11 @@ function sendFrame() {
   fetch('/predict', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ image: dataURL })
+    body: JSON.stringify({
+      image: dataURL,
+      min_max: selectedEngine() === 'min_max',
+      policy_network: selectedEngine() === 'policy_network',
+    })
   })
   .then(r => r.json())
   .then(data => {

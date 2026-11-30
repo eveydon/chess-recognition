@@ -54,6 +54,10 @@
         <canvas id="canvas" hidden></canvas>
         <div class="camera-controls">
           <button type="button" id="scan" disabled>Start scanning</button>
+          <div class="engine-toggle" role="radiogroup" aria-label="Move engine">
+            <label><input type="radio" name="engine" value="min_max" checked><span>Minimax</span></label>
+            <label><input type="radio" name="engine" value="policy_network"><span>Policy network</span></label>
+          </div>
         </div>
         <p class="status" id="status"></p>
       </section>
